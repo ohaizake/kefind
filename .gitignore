@@ -1,0 +1,8 @@
+node_modules/
+.kefind/
+kefind.json
+coverage/
+.DS_Store
+*.log
+.idea/
+.openidea/

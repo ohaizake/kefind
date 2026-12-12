@@ -1,0 +1,55 @@
+{
+  "name": "kefind",
+  "version": "1.0.0",
+  "description": "Fast full-text search CLI and library for Markdown knowledge bases with automatic indexing, fuzzy search, contextual snippets, and LLM-ready output.",
+  "type": "module",
+  "bin": {
+    "kefind": "./bin/kefind.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node ./bin/kefind.js",
+    "test": "node --test",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "minisearch": "^7.2.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ohaizake/kefind.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ohaizake/kefind/issues"
+  },
+  "homepage": "https://github.com/ohaizake/kefind#readme",
+  "keywords": [
+    "markdown",
+    "search",
+    "cli",
+    "full-text",
+    "minisearch",
+    "fuzzy-search",
+    "obsidian",
+    "snippet",
+    "llm",
+    "knowledge-base",
+    "kefind"
+  ],
+  "license": "MIT"
+}
