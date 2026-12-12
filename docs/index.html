@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kefind — Local Markdown Search CLI &amp; ESM Library</title>
+    <meta
+      name="description"
+      content="Local full-text search CLI and ESM library for Markdown knowledge bases. Node.js >=20, MiniSearch, SHA-256 cache, fuzzy/phrase/AND search, and LLM-ready output."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="#top">
+          <span class="brand-name">kefind</span>
+          <span class="badge">v1.0.0</span>
+        </a>
+        <nav class="nav" aria-label="Primary navigation">
+          <a href="#playground">Playground</a>
+          <a href="#install">Install</a>
+          <a href="#usage">CLI</a>
+          <a href="#config">Config &amp; API</a>
+          <a href="https://github.com/ohaizake/kefind" rel="noreferrer">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="container">
+      <section class="hero">
+        <p class="eyebrow">Node.js &gt;=20 &middot; Pure ESM &middot; Single Runtime Dependency (MiniSearch)</p>
+        <h1>Local full-text search for Markdown knowledge bases.</h1>
+        <p class="lead">
+          Indexed once with a SHA-256 metadata cache. Supports fuzzy matching, <code>--and</code>,
+          accent-normalized <code>--phrase</code>, frontmatter-aware line numbers, and structured
+          <code>text</code> / <code>json</code> / <code>llm-context</code> output.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#playground">Try Live Playground</a>
+          <a class="btn" href="https://github.com/ohaizake/kefind/releases/tag/v1.0.0" rel="noreferrer">Release v1.0.0</a>
+          <a class="btn" href="https://github.com/orgs/ohaizake/packages?repo_name=kefind" rel="noreferrer">GitHub Packages</a>
+          <a class="btn" href="https://github.com/ohaizake/kefind/wiki" rel="noreferrer">Wiki</a>
+        </div>
+      </section>
+
+      <section id="install" class="section">
+        <div class="section-head">
+          <h2>Install</h2>
+          <p class="muted">CLI binary installs as <code>kefind</code>.</p>
+        </div>
+
+        <div class="card">
+          <div class="tabs" role="tablist" aria-label="Installation method">
+            <button class="tab is-active" type="button" role="tab" aria-selected="true" data-install-tab="tgz">
+              Release .tgz (No Token)
+            </button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-install-tab="packages">
+              GitHub Packages
+            </button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-install-tab="source">
+              From Source
+            </button>
+          </div>
+          <div class="code-wrap">
+            <pre><code id="install-code">npm install -g https://github.com/ohaizake/kefind/releases/download/v1.0.0/ohaizake-kefind-1.0.0.tgz</code></pre>
+            <button class="copy-btn" type="button" data-copy-target="install-code">Copy</button>
+          </div>
+          <p id="install-note" class="install-note">
+            Installs globally directly from the v1.0.0 release tarball without GitHub token configuration.
+          </p>
+        </div>
+      </section>
+
+      <section id="playground" class="section">
+        <div class="section-head">
+          <h2>Interactive Search Preview</h2>
+          <p class="muted">Simulated client-side search across 4 sample Markdown notes with frontmatter offsets.</p>
+        </div>
+
+        <div class="card playground-card">
+          <div class="playground-controls">
+            <label class="query-field">
+              <span class="sr-only">Search query</span>
+              <input
+                id="query-input"
+                type="search"
+                value="karpaty wiki"
+                placeholder="Type a search query..."
+                autocomplete="off"
+              />
+            </label>
+
+            <div class="flag-group" role="group" aria-label="Search flags">
+              <label class="flag-toggle">
+                <input id="flag-fuzzy" type="checkbox" checked />
+                <span>--fuzzy 0.2</span>
+              </label>
+              <label class="flag-toggle">
+                <input id="flag-and" type="checkbox" />
+                <span>--and</span>
+              </label>
+              <label class="flag-toggle">
+                <input id="flag-phrase" type="checkbox" />
+                <span>--phrase</span>
+              </label>
+              <label class="flag-toggle">
+                <input id="flag-prefix" type="checkbox" />
+                <span>--prefix</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="playground-meta">
+            <div class="presets">
+              <span class="muted">Presets:</span>
+              <button class="chip" type="button" data-preset="karpaty wiki" data-fuzzy="true">karpaty wiki (typo)</button>
+              <button class="chip" type="button" data-preset="agent workflow" data-and="true">agent workflow (--and)</button>
+              <button class="chip" type="button" data-preset="resume wiki" data-phrase="true">resume wiki (--phrase)</button>
+              <button class="chip" type="button" data-preset="index">index</button>
+            </div>
+
+            <div class="format-switch" role="group" aria-label="Output format">
+              <button class="fmt-btn is-active" type="button" data-format="text">text</button>
+              <button class="fmt-btn" type="button" data-format="json">json</button>
+              <button class="fmt-btn" type="button" data-format="llm">llm-context</button>
+            </div>
+          </div>
+
+          <div class="cmd-bar">
+            <code id="cli-preview">kefind "karpaty wiki" ./notes</code>
+          </div>
+
+          <pre class="output-pane"><code id="playground-output"></code></pre>
+        </div>
+      </section>
+
+      <section id="usage" class="section">
+        <div class="section-head">
+          <h2>CLI Usage &amp; Options</h2>
+          <p class="muted">Common commands and complete flag reference.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Commands</h3>
+            <pre><code># Search current directory (fuzzy=0.2 default)
+kefind "knowledge base"
+
+# Search a specific folder
+kefind "knowledge base" ./docs
+
+# Explicit search subcommand (for literal "index" / "list")
+kefind search "index" ./docs
+
+# Build/rebuild index or list indexed files
+kefind index ./docs
+kefind list ./docs
+
+# Combine flags and output formats
+kefind "agent workflow" ./docs --and --json
+kefind "exact phrase" ./docs --phrase --llm-context --context 4</code></pre>
+          </div>
+
+          <div class="card">
+            <h3>Flags</h3>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Flag</th>
+                    <th>Default</th>
+                    <th>Behavior</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>--fuzzy &lt;n&gt;</code></td><td><code>0.2</code></td><td>Fuzzy tolerance (<code>0</code> disables)</td></tr>
+                  <tr><td><code>--no-fuzzy</code></td><td><code>false</code></td><td>Exact token matching only</td></tr>
+                  <tr><td><code>--prefix</code></td><td><code>false</code></td><td>Prefix matching</td></tr>
+                  <tr><td><code>--phrase</code></td><td><code>false</code></td><td>Accent-normalized exact phrase</td></tr>
+                  <tr><td><code>--and</code></td><td><code>false</code></td><td>Require all terms (default: <code>OR</code>)</td></tr>
+                  <tr><td><code>--limit &lt;n&gt;</code></td><td><code>10</code></td><td>Maximum results</td></tr>
+                  <tr><td><code>--context &lt;n&gt;</code></td><td><code>2</code></td><td>Snippet lines around match (<code>0</code> = off)</td></tr>
+                  <tr><td><code>--boost-title &lt;n&gt;</code></td><td><code>3</code></td><td>Title weight (<code>headings=2</code>, <code>text=1</code>, <code>date=1</code>)</td></tr>
+                  <tr><td><code>--json</code></td><td><code>false</code></td><td>Structured JSON output</td></tr>
+                  <tr><td><code>--llm-context</code>, <code>--md</code></td><td><code>false</code></td><td>YAML frontmatter + Markdown blocks</td></tr>
+                  <tr><td><code>--ext &lt;ext&gt;</code></td><td><code>.md</code></td><td>Extensions to index (repeatable)</td></tr>
+                  <tr><td><code>--ignore &lt;path&gt;</code></td><td><code>[]</code></td><td>Folder or path to skip (repeatable)</td></tr>
+                  <tr><td><code>--cache-dir &lt;dir&gt;</code></td><td><code>.kefind</code></td><td>Index cache directory name</td></tr>
+                  <tr><td><code>--reindex</code></td><td><code>false</code></td><td>Force rebuild index cache</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="config" class="section">
+        <div class="section-head">
+          <h2>Configuration &amp; ESM API</h2>
+          <p class="muted">Optional <code>kefind.json</code> defaults (overridden by CLI flags) and programmatic API.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3><code>kefind.json</code></h3>
+            <pre><code>{
+  "search_dir": "docs",
+  "context": 2,
+  "limit": 10,
+  "fuzzy": 0.2,
+  "boost": {
+    "title": 3,
+    "headings": 2,
+    "text": 1,
+    "date": 1
+  },
+  "ignore": ["drafts", "archive/old"],
+  "extensions": [".md", ".mdx"],
+  "output": "text",
+  "cache_dir": ".kefind"
+}</code></pre>
+          </div>
+
+          <div class="card">
+            <h3>Programmatic ESM API</h3>
+            <pre><code>import {
+  buildAndSaveIndex,
+  searchDocuments,
+  formatJson,
+} from '@ohaizake/kefind';
+
+buildAndSaveIndex('./docs', {
+  extensions: ['.md', '.mdx'],
+  ignore: ['drafts'],
+});
+
+const result = searchDocuments('./docs', 'architecture', {
+  and: true,
+  context: 3,
+  limit: 5,
+});
+
+console.log(formatJson(result));</code></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>kefind v1.0.0 &middot; MIT License</span>
+        <div class="footer-links">
+          <a href="https://github.com/ohaizake/kefind" rel="noreferrer">Repository</a>
+          <a href="https://github.com/ohaizake/kefind/releases" rel="noreferrer">Releases</a>
+          <a href="https://github.com/orgs/ohaizake/packages?repo_name=kefind" rel="noreferrer">Packages</a>
+          <a href="https://github.com/ohaizake/kefind/wiki" rel="noreferrer">Wiki</a>
+          <a href="https://github.com/ohaizake/kefind/security" rel="noreferrer">Security</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
