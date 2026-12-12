@@ -1,0 +1,20 @@
+name: Feature request
+description: Propose a focused improvement to kefind
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What limitation or use case does this solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: CLI flag, config key, or API signature.
+    validations:
+      required: true
