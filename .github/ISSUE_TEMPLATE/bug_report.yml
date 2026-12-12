@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a defect in kefind CLI or ESM API
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: Concise summary of the bug and expected behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: Command, config (`kefind.json`), or code snippet that triggers the issue.
+      render: bash
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "kefind v1.0.0, Node v20.x, Linux/macOS/Windows"
+    validations:
+      required: true
