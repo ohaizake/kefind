@@ -1,0 +1,88 @@
+name: Release and Publish Package
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    name: Verify, Release & Publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: '@ohaizake'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run linter and tests
+        run: |
+          npm run lint
+          npm test
+
+      - name: Verify tag matches package version
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const expected = "v" + pkg.version;
+            if (process.env.TAG_NAME !== expected) {
+              throw new Error(`Tag ${process.env.TAG_NAME} does not match package.json ${expected}`);
+            }
+          '
+
+      - name: Extract changelog notes and pack tarball
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const tag = process.env.TAG_NAME;
+            const version = tag.replace(/^v/, "");
+            const lines = fs.existsSync("CHANGELOG.md")
+              ? fs.readFileSync("CHANGELOG.md", "utf8").split(/\r?\n/)
+              : [];
+            const headerPrefix = `## [${version}]`;
+            const start = lines.findIndex((line) => line.startsWith(headerPrefix));
+            let notes = `Release ${tag}`;
+            if (start !== -1) {
+              const rest = lines.slice(start + 1);
+              const endOffset = rest.findIndex((line) => line.startsWith("## ["));
+              const body = endOffset === -1 ? rest : rest.slice(0, endOffset);
+              const trimmed = body.join("\n").trim();
+              if (trimmed) notes = trimmed;
+            }
+            fs.writeFileSync("/tmp/release-notes.md", notes + "\n");
+          '
+          TARBALL=$(npm pack --silent | tail -n 1)
+          echo "TARBALL=$TARBALL" >> "$GITHUB_ENV"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG_NAME" "$TARBALL" \
+            --title "$TAG_NAME" \
+            --notes-file /tmp/release-notes.md
+
+      - name: Publish to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish
