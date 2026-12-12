@@ -1,7 +1,7 @@
 {
-  "name": "kefind",
+  "name": "@ohaizake/kefind",
   "version": "1.0.0",
-  "description": "Fast full-text search CLI and library for Markdown knowledge bases with automatic indexing, fuzzy search, contextual snippets, and LLM-ready output.",
+  "description": "Local full-text search CLI and ESM library for Markdown knowledge bases.",
   "type": "module",
   "bin": {
     "kefind": "./bin/kefind.js"
@@ -37,7 +37,10 @@
   "bugs": {
     "url": "https://github.com/ohaizake/kefind/issues"
   },
-  "homepage": "https://github.com/ohaizake/kefind#readme",
+  "homepage": "https://ohaizake.github.io/kefind/",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "keywords": [
     "markdown",
     "search",
