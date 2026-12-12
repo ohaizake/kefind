@@ -1,0 +1,16 @@
+{
+  "search_dir": "docs",
+  "context": 2,
+  "limit": 10,
+  "fuzzy": 0.2,
+  "boost": {
+    "title": 3,
+    "headings": 2,
+    "text": 1,
+    "date": 1
+  },
+  "ignore": ["drafts", "archive/old"],
+  "extensions": [".md", ".mdx"],
+  "output": "text",
+  "cache_dir": ".kefind"
+}
