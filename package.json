@@ -23,7 +23,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "minisearch": "^7.2.0"
+    "minisearch": "^7.3.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
